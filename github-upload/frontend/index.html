@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>校园智问 · 校园智能知识问答系统</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<!-- ==================== 登录界面 ==================== -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-panel">
+    <div class="login-brand">
+      <div class="login-brand-top">
+        <div class="login-logo"><span>智</span></div>
+        <div class="login-brand-name"><strong>校园智问</strong><small>CAMPUS INTELLIGENT QA</small></div>
+      </div>
+      <h2>让校园知识<br>一问即达</h2>
+      <p>基于知识库与 RAG 的智能问答系统，把散落在各处的校园制度、办事指南与通知公告，变成可检索、可溯源的答案。</p>
+      <div class="login-features">
+        <div><span>01</span><b>知识库构建</b><small>清洗 · 分块 · 索引</small></div>
+        <div><span>02</span><b>分词与关键词</b><small>领域词典 · TF-IDF</small></div>
+        <div><span>03</span><b>混合检索</b><small>BM25 + LSA</small></div>
+        <div><span>04</span><b>智能问答</b><small>带出处的回答</small></div>
+      </div>
+      <div class="login-brand-foot">《自然语言处理》课程项目 · 4 人小组 · 2026</div>
+    </div>
+
+    <div class="login-form-wrap">
+      <form class="login-form" id="loginForm" onsubmit="doLogin(event)">
+        <div class="login-kicker">WELCOME BACK</div>
+        <h1>登录系统</h1>
+        <p class="login-sub">请选择对应身份进入工作台</p>
+        <label for="loginUsername">用户名</label>
+        <input id="loginUsername" autocomplete="username" placeholder="请输入用户名" required>
+        <label for="loginPassword">密码</label>
+        <input id="loginPassword" type="password" autocomplete="current-password" placeholder="请输入密码" required>
+        <div class="login-error" id="loginError"></div>
+        <button type="submit" class="btn login-submit">登 录 <span>→</span></button>
+
+        <div class="demo-accounts">
+          <div class="demo-title">演示账号 · 点击自动填充</div>
+          <button type="button" class="demo-account" onclick="fillLogin('admin','admin123')">
+            <span class="demo-avatar admin">管</span>
+            <span class="demo-info"><b>管理员</b><small>admin / admin123</small></span>
+            <span class="demo-desc">文档管理 · 系统管理</span>
+          </button>
+          <button type="button" class="demo-account" onclick="fillLogin('user','user123')">
+            <span class="demo-avatar user">用</span>
+            <span class="demo-info"><b>普通用户</b><small>user / user123</small></span>
+            <span class="demo-desc">智能问答 · 文档查询</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 主应用 ==================== -->
+<div class="app" id="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><span>智</span></div>
+      <div class="brand-text"><strong>校园智问</strong><span>CAMPUS INTELLIGENT QA</span></div>
+    </div>
+
+    <div class="nav-label">工作空间</div>
+    <nav class="nav">
+      <button class="nav-item active" data-page="overview">
+        <svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"/></svg>
+        <span>系统概览</span>
+      </button>
+      <button class="nav-item" data-page="corpus">
+        <svg viewBox="0 0 24 24"><path d="M4 4h7a3 3 0 013 3v13a3 3 0 00-3-3H4zM20 4h-7a3 3 0 00-3 3v13a3 3 0 013-3h7z"/></svg>
+        <span>① 知识库构建</span>
+      </button>
+      <button class="nav-item" data-page="lexical">
+        <svg viewBox="0 0 24 24"><path d="M4 5h16M4 10h11M4 15h16M4 20h9"/></svg>
+        <span>② 分词与关键词</span>
+      </button>
+      <button class="nav-item" data-page="search">
+        <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+        <span>③ 校园文档检索</span>
+      </button>
+      <button class="nav-item" data-page="qa">
+        <svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 01-8 8H7l-4 3V12a8 8 0 018-8h2a8 8 0 018 8z"/><path d="M9.5 9.5a2.6 2.6 0 115 1c-.5 1-2.5 1.5-2.5 3M12 17h.01"/></svg>
+        <span>④ RAG 智能问答</span>
+      </button>
+      <button class="nav-item" data-page="history">
+        <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 9 9 0 00-7.5 4M3 4v4h4"/><path d="M12 7v5l3 2"/></svg>
+        <span>问答记录</span>
+      </button>
+    </nav>
+
+    <div class="nav-label admin-only">系统管理</div>
+    <nav class="nav admin-only">
+      <button class="nav-item" data-page="manage-docs">
+        <svg viewBox="0 0 24 24"><path d="M4 4h11l5 5v11H4z"/><path d="M15 4v6h5M8 13h8M8 17h6"/></svg>
+        <span>文档管理</span>
+      </button>
+      <button class="nav-item" data-page="manage-users">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0112 0"/><path d="M16 11a3 3 0 100-6M18 20a6 6 0 00-3-5.2"/></svg>
+        <span>用户管理</span>
+      </button>
+      <button class="nav-item" data-page="system">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.6v.2h-4v-.2a1.7 1.7 0 00-1-1.6 1.7 1.7 0 00-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.6-1H3v-4h.2a1.7 1.7 0 001.6-1 1.7 1.7 0 00-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.6V3h4v.2a1.7 1.7 0 001 1.6 1.7 1.7 0 001.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.6 1h.2v4h-.2a1.7 1.7 0 00-1.6 1z"/></svg>
+        <span>系统管理</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="user-card">
+        <span class="user-avatar" id="userAvatar">U</span>
+        <span class="user-meta"><b id="userName">未登录</b><small id="userRole">—</small></span>
+        <button class="icon-btn logout-icon" onclick="doLogout()" title="退出登录"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M21 12h-6"/></svg></button>
+      </div>
+      <div class="status-pill" id="apiStatus"><span class="dot"></span><span class="status-text">正在连接…</span></div>
+      <div class="foot-note">《自然语言处理》课程项目<br>4 人小组 · 2026</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">NLP COURSE PROJECT · 2026</div>
+        <h1 id="pageTitle">校园智能知识问答系统</h1>
+        <p id="pageSub">基于知识库与 RAG 的校园服务智能助手</p>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-tags"><span class="tag">FastAPI + 原生前端</span><span class="tag tag-green">离线可运行</span></div>
+        <div class="topbar-user"><span id="topRole" class="role-tag">用户</span><span id="topName">—</span></div>
+      </div>
+    </header>
+
+    <!-- 概览 -->
+    <section class="page active" id="page-overview">
+      <div class="stat-grid">
+        <div class="stat-card stat-1"><div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M4 4h7a3 3 0 013 3v13a3 3 0 00-3-3H4zM20 4h-7a3 3 0 00-3 3v13a3 3 0 013-3h7z"/></svg></div><span>知识文档</span><strong id="statDocs">-</strong><small>篇校园规章制度</small></div>
+        <div class="stat-card stat-2"><div class="stat-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg></div><span>知识块</span><strong id="statChunks">-</strong><small>切分后的检索单元</small></div>
+        <div class="stat-card stat-3"><div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 01-8 8H7l-4 3V12a8 8 0 018-8h2a8 8 0 018 8z"/></svg></div><span>问答次数</span><strong id="statLogs">-</strong><small>系统累计回答</small></div>
+        <div class="stat-card stat-4"><div class="stat-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 20a7 7 0 0114 0"/></svg></div><span>核心功能</span><strong>4</strong><small>4 人小组每人负责一项</small></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h3>系统能力一览</h3><p>四个 NLP 核心模块，从语料构建到智能问答的完整链路</p></div></div>
+        <div class="feature-grid">
+          <div class="feature-card"><div class="feature-no">01</div><b>知识库构建</b><p>语料清洗、句子级分块、入库与索引重建，支持导入新文档且重建不丢失。</p></div>
+          <div class="feature-card"><div class="feature-no">02</div><b>分词与关键词</b><p>领域自定义词典分词、词性标注，TF-IDF 与 TextRank 双路关键词提取。</p></div>
+          <div class="feature-card"><div class="feature-no">03</div><b>混合检索</b><p>BM25 关键词检索 + LSA 语义检索，RRF 排名融合，结果可点击查看原文。</p></div>
+          <div class="feature-card"><div class="feature-no">04</div><b>RAG 智能问答</b><p>召回证据片段后生成带出处的回答，相关文件可直接点开核对。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 知识库 -->
+    <section class="page" id="page-corpus">
+      <div class="card">
+        <div class="card-head">
+          <div><h3>知识库状态</h3><p>当前语料规模与检索索引概况</p></div>
+          <button class="btn btn-ghost admin-only" onclick="rebuildCorpus()"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.3-5.7M20 4v5h-5"/></svg>重建索引</button>
+        </div>
+        <div id="corpusStats" class="inline-stats">加载中…</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><h3>已收录文档</h3><p>点击任意文档查看完整正文与知识块</p></div>
+          <div class="head-tools">
+            <input id="docFilter" class="compact-input" placeholder="搜索标题 / 编号…" oninput="renderDocList()">
+            <select id="catFilter" class="compact-select" onchange="renderDocList()"><option value="">全部分类</option></select>
+          </div>
+        </div>
+        <div class="readonly-note user-only">当前为只读视图。若需新增、修改或删除文档，请联系管理员。</div>
+        <div id="docList" class="doc-grid"></div>
+      </div>
+
+      <div class="card admin-only">
+        <div class="card-head"><div><h3>导入自定义文档</h3><p>粘贴正文或上传 TXT / Markdown / JSON 文件，导入后即刻可检索、可问答</p></div></div>
+        <div class="import-layout">
+          <div class="import-main">
+            <div class="form-row">
+              <input id="impTitle" placeholder="文档标题（必填）">
+              <input id="impCategory" placeholder="分类" value="自定义" list="categoryOptions">
+              <datalist id="categoryOptions"><option value="自定义"><option value="教务管理"><option value="图书馆"><option value="学生管理"><option value="奖助学金"><option value="就业创业"><option value="后勤服务"></datalist>
+            </div>
+            <textarea id="impContent" rows="8" placeholder="粘贴文档正文（不少于 10 字）…" oninput="updateCharCount()"></textarea>
+            <div class="editor-foot"><span id="charCount" class="char-count">0 字</span><span class="tip-text">提示：正文越长，检索与问答效果越好</span></div>
+            <div class="action-row">
+              <button class="btn" onclick="importDoc()"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5l5 5M4 17v3h16v-3"/></svg>导入并更新索引</button>
+              <button class="btn btn-ghost" onclick="clearImport()">清空</button>
+            </div>
+          </div>
+          <div class="import-side">
+            <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+              <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5l5 5M4 17v3h16v-3"/></svg>
+              <strong>点击选择文件</strong><span>或将文件拖拽到这里</span>
+              <small>支持 .txt / .md / .json，最大 2 MB</small>
+            </div>
+            <input type="file" id="fileInput" accept=".txt,.md,.markdown,.json" hidden onchange="handleFiles(this.files)">
+            <div class="import-note"><b>说明</b><p>重新构建索引时会保留已导入文档；导入内容实时写入 SQLite 并同步检索索引。</p></div>
+          </div>
+        </div>
+        <div id="impResult" class="result"></div>
+      </div>
+    </section>
+
+    <!-- 分词 -->
+    <section class="page" id="page-lexical">
+      <div class="card">
+        <div class="card-head"><div><h3>中文分词 · 词性标注 · 关键词提取</h3><p>基于 jieba 与校园领域自定义词典</p></div></div>
+        <textarea id="lexText" rows="5" placeholder="输入一段校园相关文本…">学生凭校园卡进入图书馆借阅图书，逾期未还将暂停借阅权限。</textarea>
+        <div class="toolbar">
+          <label class="switch-label"><input type="checkbox" id="lexDict" checked> 使用校园领域自定义词典</label>
+          <button class="btn" onclick="analyzeText()">开始分析</button>
+        </div>
+        <div id="lexResult" class="result"></div>
+      </div>
+    </section>
+
+    <!-- 检索 -->
+    <section class="page" id="page-search">
+      <div class="card">
+        <div class="card-head"><div><h3>校园文档混合检索</h3><p>BM25 关键词 + LSA 语义，RRF 融合排序</p></div></div>
+        <div class="form-row">
+          <input id="searchQuery" placeholder="输入检索词，例如：图书馆 借阅 逾期" onkeydown="if(event.key==='Enter')doSearch()">
+          <select id="searchMode"><option value="hybrid">混合检索</option><option value="bm25">BM25 关键词</option><option value="semantic">LSA 语义</option></select>
+          <select id="searchTopK"><option>3</option><option selected>5</option><option>8</option></select>
+          <button class="btn" onclick="doSearch()">检索</button>
+        </div>
+        <div id="searchResult" class="result"></div>
+      </div>
+    </section>
+
+    <!-- 问答 -->
+    <section class="page" id="page-qa">
+      <div class="card qa-card">
+        <div class="card-head"><div><h3>校园智能问答（RAG）</h3><p>先检索证据，再生成带出处的回答；点击下方文件可查看原文</p></div></div>
+        <div class="prompt-hints"><span>试试：</span><button class="hint-chip" onclick="fillQuestion(this)">奖学金评比标准是什么？</button><button class="hint-chip" onclick="fillQuestion(this)">校园卡丢了怎么办？</button><button class="hint-chip" onclick="fillQuestion(this)">宿舍能不能用热水壶？</button></div>
+        <div class="qa-input-row">
+          <input id="qaQuestion" placeholder="请输入你的问题…" onkeydown="if(event.key==='Enter')askQuestion()">
+          <button class="btn" onclick="askQuestion()"><svg viewBox="0 0 24 24"><path d="M4 12h16m-6-6l6 6-6 6"/></svg>提问</button>
+        </div>
+        <div id="qaResult" class="result"></div>
+      </div>
+    </section>
+
+    <!-- 记录 -->
+    <section class="page" id="page-history">
+      <div class="card">
+        <div class="card-head"><div><h3>最近问答记录</h3><p>SQLite 持久化保存</p></div><button class="btn btn-ghost" onclick="loadHistory()">刷新记录</button></div>
+        <div id="historyList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- 管理员：文档管理 -->
+    <section class="page" id="page-manage-docs">
+      <div class="card">
+        <div class="card-head">
+          <div><h3 id="admFormTitle">新建文档</h3><p>保存后自动重新分块并刷新检索索引</p></div>
+          <button class="btn btn-ghost" onclick="resetAdminDocForm()">清空表单</button>
+        </div>
+        <input type="hidden" id="admDocId">
+        <div class="form-row">
+          <input id="admDocTitle" placeholder="文档标题（必填）">
+          <input id="admDocCategory" placeholder="分类" value="自定义" list="categoryOptions">
+        </div>
+        <textarea id="admDocContent" rows="6" placeholder="粘贴文档正文（不少于 10 字）…"></textarea>
+        <div class="action-row"><button class="btn" onclick="saveAdminDoc()"><svg viewBox="0 0 24 24"><path d="M4 4h13l3 3v13H4zM8 4v6h8V4M8 20v-6h8v6"/></svg>保存文档</button><span id="admDocTip" class="tip-text"></span></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div><h3>文档列表</h3><p>共 <span id="admDocCount">0</span> 篇 · 支持编辑、删除与查看原文</p></div>
+          <div class="head-tools"><input id="admDocFilter" class="compact-input" placeholder="搜索标题 / 编号…" oninput="renderAdminDocs()"></div>
+        </div>
+        <div id="admDocList" class="admin-list"></div>
+      </div>
+    </section>
+
+    <!-- 管理员：用户管理 -->
+    <section class="page" id="page-manage-users">
+      <div class="card">
+        <div class="card-head"><div><h3>新增用户</h3><p>创建后可立即用新账号登录；普通用户仅能问答与查询</p></div></div>
+        <div class="form-row">
+          <input id="newUsername" placeholder="用户名（字母数字下划线）">
+          <input id="newDisplayName" placeholder="显示名称">
+          <select id="newRole"><option value="user">普通用户</option><option value="admin">管理员</option></select>
+          <input id="newPassword" type="password" placeholder="初始密码（至少 6 位）">
+          <button class="btn" onclick="createUser()">创建用户</button>
+        </div>
+        <div id="userResult" class="result"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h3>用户列表</h3><p>共 <span id="userCount">0</span> 个账号 · 可启用/停用、调整角色或删除</p></div><button class="btn btn-ghost" onclick="loadUsers()">刷新</button></div>
+        <div id="userList" class="admin-list"></div>
+      </div>
+    </section>
+
+    <!-- 管理员：系统管理 -->
+    <section class="page" id="page-system">
+      <div class="stat-grid">
+        <div class="stat-card stat-1"><div class="stat-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0112 0"/></svg></div><span>账号总数</span><strong id="sysUsers">-</strong><small>含管理员与普通用户</small></div>
+        <div class="stat-card stat-2"><div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M12 2l3 6 6 1-4.5 4.5L18 20l-6-3-6 3 1.5-6.5L3 9l6-1z"/></svg></div><span>管理员</span><strong id="sysAdmins">-</strong><small>拥有后台管理权限</small></div>
+        <div class="stat-card stat-3"><div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M4 4h7a3 3 0 013 3v13H4zM20 4h-6v16h6z"/></svg></div><span>文档 / 知识块</span><strong id="sysDocs">-</strong><small id="sysChunks">—</small></div>
+        <div class="stat-card stat-4"><div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 9 9 0 00-7.5 4M3 4v4h4"/></svg></div><span>问答次数</span><strong id="sysLogs">-</strong><small>系统累计回答</small></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h3>索引与语料分布</h3><p>检索索引状态及各分类文档数量</p></div><button class="btn btn-ghost" onclick="rebuildCorpus()">重建索引</button></div>
+        <div id="sysIndex" class="inline-stats">加载中…</div>
+        <div id="sysCategories" class="category-bars"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h3>最近问答记录</h3><p>记录提问账号，便于追溯使用情况</p></div></div>
+        <div id="sysLogsList" class="list"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h3>修改我的密码</h3><p>修改后当前登录会话将失效，需要重新登录</p></div></div>
+        <div class="form-row">
+          <input id="oldPwd" type="password" placeholder="原密码">
+          <input id="newPwd" type="password" placeholder="新密码（至少 6 位）">
+          <button class="btn" onclick="changePassword()">修改密码</button>
+        </div>
+        <div id="pwdResult" class="result"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 文档详情抽屉 -->
+<div class="drawer-mask" id="drawerMask" onclick="closeDrawer()"></div>
+<aside class="drawer" id="detailDrawer" aria-hidden="true">
+  <div class="drawer-head">
+    <div><div class="drawer-eyebrow">DOCUMENT PREVIEW</div><h2 id="drawerTitle">文档详情</h2></div>
+    <button class="icon-btn" onclick="closeDrawer()" title="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+<div class="toast" id="toast"></div>
+
+<script src="/js/app.js"></script>
+</body>
+</html>
